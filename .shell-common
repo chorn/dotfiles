@@ -29,12 +29,23 @@ if [[ -z "$JAVA_HOME" && -d /Library/Java/JavaVirtualMachines ]]; then
   export JAVA_HOME="$(find /Library/Java/JavaVirtualMachines -type d -path '*corretto-11*/Contents/Home')"
 fi
 #-----------------------------------------------------------------------------
-if [[ ! -S "$SSH_AUTH_SOCK" ]] && command -v ssh-agent >&/dev/null && [[ "${OSTYPE/[^a-z]*/}" != "darwin" ]]; then
+if command -v ssh-agent >&/dev/null && command -v ssh-add >&/dev/null && [[ "${OSTYPE/[^a-z]*/}" != "darwin" ]]; then
   [[ -d "$HOME/.ssh" ]] || mkdir -p "$HOME/.ssh"
-  declare _sshagent="$HOME/.ssh/ssh-agent.env"
-  [[ -s "$_sshagent" ]] && source "$_sshagent"
-  [[ -S "$SSH_AUTH_SOCK" ]] || ssh-agent 2> /dev/null | grep export > "$_sshagent"
-  [[ -s "$_sshagent" ]] && source "$_sshagent"
+  declare _ssh_agent_env="$HOME/.ssh/ssh-agent.env"
+
+  # No ENVs set but there is an env file on disk
+  [[ ! -S "$SSH_AUTH_SOCK" ]] && [[ -s "$_ssh_agent_env" ]] && source "$_ssh_agent_env"
+
+  # ENVs set but not to a live agent
+  if [[ -S "$SSH_AUTH_SOCK" ]] && ssh-add -l 2>&1 | grep -q 'Error connecting to agent'; then
+    rm "${_ssh_agent_env}"
+    SSH_AUTH_SOCK=
+  fi
+
+  if [[ ! -S "$SSH_AUTH_SOCK" ]]; then
+    ssh-agent 2>/dev/null | grep export > "$_ssh_agent_env"
+    source "$_ssh_agent_env"
+  fi
 fi
 # ---------------------------------------------------------------------------
 # ls
