@@ -77,3 +77,6 @@ yes = false
 
 [settings.task]
 output = 'prefix'
+
+[settings.self_update]
+auto = true
