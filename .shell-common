@@ -7,7 +7,7 @@ command -v less >&/dev/null || export PAGER=more
 command -v vim >&/dev/null || export EDITOR=vi
 command -v rg >&/dev/null && export FZF_DEFAULT_COMMAND="rg --files --no-ignore --hidden --follow"
 
-if [[ "$COLORTERM" != "truecolor" ]] && command -v vivid >&/dev/null; then
+if command -v zsh >&/dev/null && [[ "$COLORTERM" != "truecolor" ]] && command -v vivid >&/dev/null; then
   export LS_COLORS="$(vivid -m 8-bit generate solarized-dark)"
 fi
 
